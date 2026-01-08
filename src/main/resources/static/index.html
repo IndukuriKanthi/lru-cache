@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>LRU Cache Visualizer</title>
+
+<style>
+/* ---------- Background ---------- */
+body {
+    margin: 0;
+    height: 100vh;
+    font-family: "Segoe UI", system-ui, sans-serif;
+    background: linear-gradient(135deg, #0f172a, #1e293b);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* ---------- Main Card ---------- */
+.container {
+    width: 540px;
+    background: #ffffff;
+    padding: 32px;
+    border-radius: 18px;
+    box-shadow: 0 40px 80px rgba(15, 23, 42, 0.45);
+}
+
+/* ---------- Heading ---------- */
+h1 {
+    text-align: center;
+    margin-bottom: 24px;
+    color: #1e3a8a;
+    letter-spacing: 1.2px;
+    font-weight: 700;
+}
+
+/* ---------- Inputs ---------- */
+input {
+    width: 100%;
+    padding: 12px;
+    margin-top: 10px;
+    border-radius: 10px;
+    border: 1px solid #d1d5db;
+    font-size: 15px;
+    background: #f8fafc;
+}
+
+input:focus {
+    outline: none;
+    border-color: #2563eb;
+    background: #ffffff;
+}
+
+/* ---------- Buttons ---------- */
+button {
+    width: 100%;
+    padding: 12px;
+    margin-top: 12px;
+    border: none;
+    border-radius: 10px;
+    font-size: 15px;
+    cursor: pointer;
+    color: white;
+    background: linear-gradient(135deg, #2563eb, #1e40af);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+button.secondary {
+    background: linear-gradient(135deg, #38bdf8, #0ea5e9);
+}
+
+button:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 12px 25px rgba(37, 99, 235, 0.35);
+}
+
+/* ---------- Output ---------- */
+#output {
+    margin-top: 18px;
+    padding: 14px;
+    background: #f1f5f9;
+    border-left: 4px solid #2563eb;
+    border-radius: 10px;
+    text-align: center;
+    font-weight: 600;
+    color: #334155;
+}
+
+/* ---------- Cache Section ---------- */
+.cache-section {
+    margin-top: 28px;
+}
+
+/* ---------- MRU / LRU Labels ---------- */
+.cache-labels {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 12px;
+}
+
+.mru {
+    font-weight: 800;
+    color: #059669;
+    font-size: 14px;
+    letter-spacing: 1.4px;
+}
+
+.lru {
+    font-weight: 800;
+    color: #ef4444;
+    font-size: 14px;
+    letter-spacing: 1.4px;
+}
+
+/* ---------- Cache Visualization ---------- */
+.cache-view {
+    display: flex;
+    gap: 14px;
+    justify-content: center;
+    flex-wrap: wrap;
+    padding: 18px;
+    background: linear-gradient(135deg, #f8fafc, #eef2ff);
+    border-radius: 14px;
+    border: 2px dashed #c7d2fe;
+}
+
+/* ---------- Cache Blocks ---------- */
+.cache-box {
+    min-width: 84px;
+    padding: 14px;
+    text-align: center;
+    background: linear-gradient(135deg, #e0f2fe, #dbeafe);
+    border-radius: 14px;
+    font-weight: 700;
+    color: #1e293b;
+    box-shadow: 0 10px 22px rgba(30, 64, 175, 0.25);
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+    <h1>LRU Cache</h1>
+
+    <input type="number" id="capacity" placeholder="Cache Capacity">
+    <button onclick="init()">Initialize Cache</button>
+
+    <input type="number" id="key" placeholder="Key">
+    <input type="number" id="value" placeholder="Value (only for PUT)">
+
+    <button class="secondary" onclick="put()">PUT</button>
+    <button onclick="getVal()">GET</button>
+
+    <div id="output">Waiting for input...</div>
+
+    <div class="cache-section">
+        <div class="cache-labels">
+            <span class="mru">MRU (Most Recently Used)</span>
+            <span class="lru">LRU (Least Recently Used)</span>
+        </div>
+
+        <div class="cache-view" id="cache"></div>
+    </div>
+</div>
+
+<script>
+function init() {
+    fetch(`/cache/init?capacity=${capacity.value}`)
+        .then(r => r.text())
+        .then(t => {
+            output.innerText = t;
+            refresh();
+        });
+}
+
+function put() {
+    fetch(`/cache/put?key=${key.value}&value=${value.value}`)
+        .then(r => r.text())
+        .then(t => {
+            output.innerText = t;
+            refresh();
+        });
+}
+
+function getVal() {
+    fetch(`/cache/get?key=${key.value}`)
+        .then(r => r.text())
+        .then(t => {
+            output.innerText = "Value: " + t;
+            refresh();
+        });
+}
+
+function refresh() {
+    fetch(`/cache/state`)
+        .then(r => r.json())
+        .then(data => {
+            cache.innerHTML = "";
+            data.forEach(e => {
+                const box = document.createElement("div");
+                box.className = "cache-box";
+                box.innerText = e;
+                cache.appendChild(box);
+            });
+        });
+}
+</script>
+
+</body>
+</html>
